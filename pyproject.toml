@@ -1,0 +1,17 @@
+[project]
+name = "twiggy-genie"
+version = "1.0.0"
+description = "Twiggy Genie: AI food ordering platform with Commerce API, remote Streamable HTTP MCP server, and streaming Genie web agent"
+readme = "README.md"
+authors = [
+    { name = "Harshit Pathak", email = "131159306+code-killer0@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+twiggy-genie = "backend.app:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"

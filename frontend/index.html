@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twiggy Genie — Order Food via AI &amp; MCP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+    <!-- Swiggy-Inspired Sticky Top Navigation -->
+    <header class="top-navbar">
+        <div class="nav-left">
+            <div class="brand-lockup">
+                <div class="twiggy-pin">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2C7.86 2 4.5 5.36 4.5 9.5C4.5 14.95 12 22 12 22C12 22 19.5 14.95 19.5 9.5C19.5 5.36 16.14 2 12 2ZM12 12.5C10.34 12.5 9 11.16 9 9.5C9 7.84 10.34 6.5 12 6.5C13.66 6.5 15 7.84 15 9.5C15 11.16 13.66 12.5 12 12.5Z" fill="#FFFFFF"/>
+                    </svg>
+                </div>
+                <div class="brand-titles">
+                    <span class="brand-name">Twiggy <span class="orange">Genie</span></span>
+                    <span class="brand-tag">SMART FOOD ASSISTANT</span>
+                </div>
+            </div>
+
+            <button class="location-trigger" id="open-profile-btn" title="Change City, Address, Diet &amp; Allergens">
+                <span class="loc-city" id="nav-city">Bengaluru</span>
+                <span class="loc-addr" id="nav-address">Loading address...</span>
+                <span class="loc-chevron">▾</span>
+            </button>
+
+            <div class="nav-diet-pills" id="nav-diet-pills"></div>
+        </div>
+
+        <div class="nav-right">
+            <span class="mcp-status-chip" title="Connected to remote MCP server at /mcp">
+                <span class="status-dot"></span> Kitchens Live
+            </span>
+            <button class="nav-action-btn" id="voice-tts-btn" title="Toggle spoken Genie replies (Free Neural Voice)">🔊 Voice Off</button>
+            <button class="nav-action-btn" id="copy-mcp-token-btn" title="Copy your personal key to connect Claude Desktop, Cursor, or other AI apps">🔗 Connect AI App</button>
+            <button class="nav-action-btn primary-outline" id="open-auth-btn">👤 <span id="nav-user-name">Account</span></button>
+        </div>
+    </header>
+
+    <div class="workspace-grid">
+        <!-- Left Rail: New Chat, History, Cuisine Discovery -->
+        <aside class="left-sidebar">
+            <div class="sidebar-top">
+                <button class="twiggy-primary-btn full-width" id="new-chat-btn">+ New Food Order</button>
+            </div>
+
+            <div class="mind-section">
+                <div class="section-heading">What's on your mind?</div>
+                <div class="cuisine-chips">
+                    <button class="cuisine-chip quick-prompt-btn" data-query="Show me top Biryani options in my budget">🍛 Biryani</button>
+                    <button class="cuisine-chip quick-prompt-btn" data-query="Suggest spicy South Indian dishes under 300">🥘 South Indian</button>
+                    <button class="cuisine-chip quick-prompt-btn" data-query="Show me North Indian dinner options">🍲 North Indian</button>
+                    <button class="cuisine-chip quick-prompt-btn" data-query="Find healthy food options near me">🥗 Healthy</button>
+                    <button class="cuisine-chip quick-prompt-btn" data-query="Find desserts under 180">🍨 Desserts</button>
+                    <button class="cuisine-chip quick-prompt-btn" data-query="Show me Chinese dishes">🥡 Chinese</button>
+                </div>
+            </div>
+
+            <div class="threads-section">
+                <div class="section-heading-row">
+                    <span class="section-heading">Order Chats</span>
+                    <button class="text-link" id="clear-chat-btn">Clear</button>
+                </div>
+                <ul class="thread-list" id="thread-list"></ul>
+            </div>
+        </aside>
+
+        <!-- Center Stage: Swiggy Discovery + Genie Streaming Chat -->
+        <main class="chat-stage">
+            <div class="messages-container" id="messages-container">
+                <div class="welcome-hero">
+                    <div class="hero-banner">
+                        <div>
+                            <div class="hero-kicker">TWIGGY GENIE · 6 CITIES · 120 RESTAURANTS</div>
+                            <h1>Craving something? Just tell Genie.</h1>
+                            <p>Order in English or Hinglish. Genie automatically protects your diet &amp; allergy preferences, checks live delivery times, and shows your order summary before placing anything.</p>
+                            <div class="quick-prompts">
+                                <button class="quick-prompt-chip quick-prompt-btn" data-query="order something spicy under 300 that arrives in 30 minutes, no peanuts">🌶️ Spicy &lt;₹300 in 30m</button>
+                                <button class="quick-prompt-chip quick-prompt-btn" data-query="Kuch teekha veg ₹300 ke andar 30 min mein lao">🗣️ Hinglish Order</button>
+                                <button class="quick-prompt-chip quick-prompt-btn" data-query="get me a light jain lunch">🟢 Light Jain Lunch</button>
+                                <button class="quick-prompt-chip quick-prompt-btn" data-query="track my latest order">🛵 Track Latest Order</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="top-picks-header">
+                        <h2>Top Restaurants in <span id="hero-city-name">Your City</span></h2>
+                        <span class="sub-caption">Click any restaurant to browse its safe menu with Genie</span>
+                    </div>
+                    <div class="restaurant-strip" id="restaurant-strip">
+                        <div class="empty-strip">Loading restaurants near you...</div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="composer-bar">
+                <form class="composer-form" id="input-form">
+                    <button type="button" class="mic-btn" id="mic-btn" title="Voice Ordering">🎤</button>
+                    <input type="text" id="chat-input" placeholder="Try: 'Order spicy veg under ₹300 in 30 mins' or 'make it two'..." required autocomplete="off">
+                    <button type="submit" class="send-btn" id="send-btn">Ask Genie</button>
+                </form>
+            </footer>
+        </main>
+
+        <!-- Right Panel: Swiggy Cart & Live Order Tracker -->
+        <aside class="right-panel">
+            <section class="panel-card cart-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Cart</h2>
+                        <span class="panel-sub" id="cart-restaurant-label">From Twiggy Kitchens</span>
+                    </div>
+                    <button class="text-link" id="clear-cart-btn">Clear</button>
+                </div>
+
+                <div id="cart-items-container" class="cart-items-list">
+                    <div class="empty-box">
+                        <div class="empty-icon">🛒</div>
+                        <div class="empty-title">Your cart is empty</div>
+                        <div class="empty-sub">Good food is always cooking! Ask Genie or click ADD on any dish card.</div>
+                    </div>
+                </div>
+
+                <div id="cart-summary-box" class="cart-footer hidden">
+                    <div class="bill-row">
+                        <span>Estimated Delivery</span>
+                        <strong id="cart-eta">—</strong>
+                    </div>
+                    <div class="bill-row total">
+                        <span>TO PAY</span>
+                        <strong id="cart-total">₹0</strong>
+                    </div>
+                    <div id="cart-warning" class="warning-banner hidden"></div>
+                    <button class="twiggy-green-btn full-width" id="ui-preview-order-btn">PREVIEW &amp; PLACE ORDER</button>
+                </div>
+            </section>
+
+            <section class="panel-card orders-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Live Orders</h2>
+                        <span class="panel-sub">Real-time SSE updates</span>
+                    </div>
+                    <span class="live-badge">● LIVE</span>
+                </div>
+                <div id="orders-container" class="orders-list">
+                    <div class="empty-box compact">No active orders yet.</div>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <!-- Modal Overlay for Profile / Auth / Order Preview -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+        <div class="modal-card" id="modal-card"></div>
+    </div>
+
+    <script src="app.js?v=4"></script>
+</body>
+</html>

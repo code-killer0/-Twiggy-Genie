@@ -1,0 +1,31 @@
+# Core MCP library (Streamable HTTP server & client)
+mcp>=2.0.0
+
+# LangGraph and LangChain for Agentic workflows
+langgraph
+langchain-core
+langchain-community
+langchain-google-genai
+
+# Environment configuration
+python-dotenv
+
+# API server & HTTP client
+fastapi
+uvicorn
+httpx
+requests
+
+# MongoDB persistence & checkpointer
+langgraph-checkpoint-mongodb
+pymongo
+
+# Data validation & testing
+pydantic
+pytest
+pytest-asyncio
+deepeval
+
+# Free Text-to-Speech (Neural + fallback)
+edge-tts
+gTTS
